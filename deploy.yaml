@@ -1,0 +1,21 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: offin-deployment
+  namespace: offin
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: offin
+  template:
+    metadata:
+      labels:
+        app: offin
+    spec:
+      containers:
+        - name: offin-container
+          image: offinregistry.azurecr.io/offinregistry.azurecr.io:5
+          ports:
+            - containerPort: 80
