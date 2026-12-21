@@ -1,0 +1,32 @@
+trigger:
+  - main
+
+pool:
+  name: hr-pool
+
+variables:
+  dockerRegistryServiceConnection: 'hra-svc'
+  containerRegistry: 'anandacr01.azurecr.io'
+  repository: 'hr-vm'
+  dockerfilepath: '$(Build.SourcesDirectory)/Dockerfile'
+  buildContext: '$(Build.SourcesDirectory)'
+  tag: '$(Build.BuildId)'
+
+stages:
+  - stage: buildstage
+    displayName: Docker Build Stage
+
+    jobs:
+      - job: buildjob
+        displayName: Docker Build and Push
+
+        steps:
+           - task: Docker@2
+             inputs:
+               containerRegistry: 'hra-svc'
+               repository: 'hr-vm'
+               command: 'buildAndPush'
+               Dockerfile: '$(dockerfilepath)'
+               buildContext: '$(buildcontext)'
+               tags: '$(tag)'
+               
