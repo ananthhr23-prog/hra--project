@@ -29,4 +29,43 @@ stages:
                Dockerfile: '$(dockerfilepath)'
                buildContext: '$(buildcontext)'
                tags: '$(tag)'
-               
+  - stage: deploymentstage
+    displayName: AKS Deployment Stage
+    dependsOn: buildstage
+    condition: succeeded()
+
+    jobs:
+      - deployment: deploymentjob
+        displayName: Deploy Application and NGINX
+        environment: anand-environment
+
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                 - task: KubernetesManifest@1
+                   inputs:
+                     action: 'deploy'
+                     connectionType: 'azureResourceManager'
+                     azureSubscriptionConnection: 'Azure subscription 1(61d00a3e-7999-47d5-98cf-1ad357a75f2e)'
+                     azureResourceGroup: 'anand-rg'
+                     kubernetesCluster: 'anand-aks'
+                     useClusterAdmin: true
+                     manifests: '$(Build.SourcesDirectory)/ns.yaml'
+                     containers: |
+                       # INSTALL HELM
+                                       - task: HelmInstaller@1
+                                         displayName: Install Helm
+                                         inputs:
+                                           helmVersionToInstall: '3.16.4'
+                       
+                                       # INSTALL KUBECTL
+                                      - task: KubectlInstaller@0
+                                         displayName: Install kubectl
+                                         inputs:
+                                           kubectlVersion: 'latest'
+                       
+                                       # DEPLOY APPLICATION
+                                       - task: KubernetesManifest@1
+                                         displayName: Deploy Application to AKS
+
